@@ -1,1 +1,171 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HOOD-STRIKE</title>
+<style>
+* {
+    box-sizing: border-box;
+}
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #fff;
+    color: #111;
+}
+.screen {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+.logo {
+    font-size: 38px;
+    font-weight: 900;
+    letter-spacing: 5px;
+}
+.team {
+    font-size: 13px;
+    letter-spacing: 4px;
+    margin-top: 10px;
+}
+.panel {
+    width: 100%;
+    max-width: 360px;
+    margin-top: 45px;
+}
+h2 {
+    text-align: center;
+    letter-spacing: 2px;
+}
+input, button {
+    width: 100%;
+    padding: 15px;
+    margin-top: 12px;
+    font-size: 16px;
+}
+input {
+    border: 1px solid #bbb;
+    border-radius: 5px;
+}
+button {
+    background: #111;
+    color: white;
+    border: 0;
+    border-radius: 5px;
+    font-weight: bold;
+}
+button.secondary {
+    background: #eee;
+    color: #111;
+}
+.hidden {
+    display: none;
+}
+.message {
+    text-align: center;
+    font-size: 14px;
+}
+</style>
+</head>
+<body>
 
+<section class="screen" id="splash">
+    <div class="logo">KIT WORK</div>
+    <div class="team">GAME DEVELOPMENT</div>
+</section>
+
+<section class="screen hidden" id="register">
+    <div class="logo">HOOD-STRIKE</div>
+    <div class="panel">
+        <h2>РЕГИСТРАЦИЯ</h2>
+        <input id="regLogin" placeholder="Придумай логин">
+        <input id="regPass" type="password" placeholder="Придумай пароль">
+        <button onclick="registerUser()">СОЗДАТЬ АККАУНТ</button>
+        <p class="message" id="regMessage"></p>
+    </div>
+</section>
+
+<section class="screen hidden" id="login">
+    <div class="logo">HOOD-STRIKE</div>
+    <div class="panel">
+        <h2>ВХОД</h2>
+        <input id="loginName" placeholder="Логин">
+        <input id="loginPass" type="password" placeholder="Пароль">
+        <button onclick="loginUser()">ВОЙТИ</button>
+        <p class="message" id="loginMessage"></p>
+    </div>
+</section>
+
+<section class="screen hidden" id="menu">
+    <div class="logo">HOOD-STRIKE</div>
+    <div class="panel">
+        <h2>ГЛАВНОЕ МЕНЮ</h2>
+        <button onclick="alert('Игровой режим добавим следующим этапом!')">ИГРАТЬ</button>
+        <button class="secondary" onclick="alert('Настройки появятся позже!')">НАСТРОЙКИ</button>
+        <p class="message" id="welcome"></p>
+    </div>
+</section>
+
+<script>
+const screens = ["splash", "register", "login", "menu"];
+
+function showScreen(id) {
+    screens.forEach(screen => {
+        document.getElementById(screen).classList.add("hidden");
+    });
+    document.getElementById(id).classList.remove("hidden");
+}
+
+function registerUser() {
+    const login = document.getElementById("regLogin").value.trim();
+    const pass = document.getElementById("regPass").value;
+
+    if (login.length < 3 || pass.length < 6) {
+        document.getElementById("regMessage").textContent =
+            "Логин: минимум 3 символа, пароль: минимум 6.";
+        return;
+    }
+
+    try {
+        localStorage.setItem("hoodUser", JSON.stringify({login, pass}));
+        showScreen("login");
+    } catch (error) {
+        document.getElementById("regMessage").textContent =
+            "Не удалось сохранить аккаунт.";
+    }
+}
+
+function loginUser() {
+    const name = document.getElementById("loginName").value.trim();
+    const pass = document.getElementById("loginPass").value;
+    const saved = localStorage.getItem("hoodUser");
+
+    if (!saved) {
+        document.getElementById("loginMessage").textContent =
+            "Сначала зарегистрируйся.";
+        return;
+    }
+
+    const user = JSON.parse(saved);
+
+    if (name === user.login && pass === user.pass) {
+        document.getElementById("welcome").textContent =
+            "Добро пожаловать, " + user.login + "!";
+        showScreen("menu");
+    } else {
+        document.getElementById("loginMessage").textContent =
+            "Неверный логин или пароль.";
+    }
+}
+
+setTimeout(() => {
+    showScreen(localStorage.getItem("hoodUser") ? "login" : "register");
+}, 1800);
+</script>
+
+</body>
+</html>
